@@ -1,0 +1,22 @@
+[
+  {
+    "mode": "Delta Logging（差異式紀錄）",
+    "caseId": "Case_A01",
+    "timeStr": "15:30",
+    "reviewStatus": "DRAFT（待人工審閱）",
+    "careLogDraft": "15:30 Case_A01：精神佳、進食正常（三餐皆完食）、無跌倒或情緒異常、如廁規律。今日異動補充：下午茶多喝水 150cc，主動參與懷舊唱歌。",
+    "nursingNoteDraft": "Case_A01 整體狀況與前日基準一致；今日異動補充：下午茶多喝水 150cc，主動參與懷舊唱歌。",
+    "shiftHandoverDraft": "Case_A01：狀況穩定（今日異動補充：下午茶多喝水 150cc，主動參與懷舊唱歌。），維持常規照護。",
+    "disclaimer": "本內容為 AI 草擬稿，須由專業照服員/護理師/社工審閱確認後方可入檔。"
+  },
+  {
+    "mode": "Single-Input Multi-Output（一次輸入三方輸出）",
+    "caseId": "Case_B04",
+    "timeStr": "14:20",
+    "reviewStatus": "DRAFT（待人工審閱）",
+    "careLogDraft": "14:20 Case_B04：午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水，照服員已依現場流程協助並持續觀察。",
+    "nursingNoteDraft": "14:20 Case_B04 紀錄：午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水。建議護理師評估是否需複測生命徵象並追蹤後續變化（不做醫療診斷）。",
+    "shiftHandoverDraft": "[追蹤] Case_B04（14:20）：午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水，請接班同仁持續留意。",
+    "disclaimer": "本內容為 AI 草擬稿，須由專業照服員/護理師/社工審閱確認後方可入檔。"
+  }
+]

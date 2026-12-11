@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T1 一次輸入多處輸出照顧紀錄助理</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; max-width: 860px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #222; background: #f7f7f5; }
+  h1 { font-size: 1.5rem; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
+  label { display: block; font-weight: bold; margin: 12px 0 4px; }
+  input[type="text"], textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; font-family: inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 140px; }
+  button { padding: 10px 20px; font-size: 1rem; border: none; border-radius: 6px; cursor: pointer; background: #2e7d32; color: #fff; margin: 8px 8px 0 0; }
+  button.secondary { background: #616161; }
+  button.copy { background: #1565c0; padding: 4px 12px; font-size: 0.85rem; margin: 0; }
+  .output { white-space: pre-wrap; background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; padding: 10px; margin-top: 8px; }
+  .output-head { display: flex; justify-content: space-between; align-items: center; }
+  .disclaimer { color: #b71c1c; font-weight: bold; }
+  .meta { color: #555; font-size: 0.9rem; }
+  .hidden { display: none; }
+  details { margin-top: 8px; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #f5f5f5; padding: 10px; border-radius: 4px; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>T1 一次輸入多處輸出照顧紀錄助理</h1>
+<p>輸入一次照顧事件，同時產出「照顧日誌」、「護理紀錄」、「交班事項」三份草稿。狀況穩定的長輩可勾選「穩定長輩（差異式紀錄）」，只需補充今日異動。</p>
+<p class="disclaimer">⚠️ 本內容為草擬稿，須由專業照服員／護理師／社工審閱確認後方可入檔。</p>
+
+<div class="card">
+  <div class="row">
+    <div>
+      <label for="caseId">個案編號</label>
+      <input type="text" id="caseId" value="Case_B04" placeholder="例如 Case_A01">
+    </div>
+    <div>
+      <label for="timeStr">時間</label>
+      <input type="text" id="timeStr" value="14:20" placeholder="例如 14:20">
+    </div>
+  </div>
+  <label><input type="checkbox" id="isStableElder"> 穩定長輩（差異式紀錄 Delta Logging）</label>
+
+  <div id="generalFields">
+    <label for="rawInput">照顧事件（原始輸入）</label>
+    <textarea id="rawInput" placeholder="例如：午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水">午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水</textarea>
+  </div>
+  <div id="deltaFields" class="hidden">
+    <label for="deltaNote">今日異動補充</label>
+    <textarea id="deltaNote" placeholder="例如：下午茶多喝水 150cc，主動參與懷舊唱歌">下午茶多喝水 150cc，主動參與懷舊唱歌</textarea>
+    <p class="meta">穩定長輩平日基準（Case_A01：精神佳、進食正常（三餐皆完食）、無跌倒或情緒異常、如廁規律。；Case_A02：日間作息穩定、配合復能活動、情緒平穩、無特殊不適。；其他編號使用通用基準。）</p>
+  </div>
+
+  <button id="runBtn" type="button">產生三方草稿</button>
+  <button id="exampleBtn" type="button" class="secondary">載入範例（穩定長輩 Case_A01）</button>
+  <button id="exampleBtn2" type="button" class="secondary">載入範例（一般事件 Case_B04）</button>
+</div>
+
+<div id="result" class="hidden">
+  <p class="meta" id="resultMeta"></p>
+
+  <div class="card">
+    <div class="output-head"><h2>照顧日誌</h2><button type="button" class="copy" data-target="careLogOut">複製</button></div>
+    <div class="output" id="careLogOut"></div>
+  </div>
+  <div class="card">
+    <div class="output-head"><h2>護理紀錄</h2><button type="button" class="copy" data-target="nursingOut">複製</button></div>
+    <div class="output" id="nursingOut"></div>
+  </div>
+  <div class="card">
+    <div class="output-head"><h2>交班事項</h2><button type="button" class="copy" data-target="handoverOut">複製</button></div>
+    <div class="output" id="handoverOut"></div>
+  </div>
+  <p class="disclaimer" id="disclaimerOut"></p>
+  <button id="downloadBtn" type="button" class="secondary">下載結果 JSON</button>
+</div>
+
+<div class="card">
+  <h2>範例輸出（2026-12-09 執行結果）</h2>
+  <details>
+    <summary>查看 data/exports/2026-12-09_T1三方草稿輸出.json 內容</summary>
+    <pre id="sampleJson"></pre>
+  </details>
+</div>
+
+<script>
+'use strict';
+// ===== 核心邏輯：與 src/t1Assistant.js 相同（僅移除 Node.js 的 export，改為瀏覽器全域函式） =====
+const T1_DISCLAIMER =
+  '本內容為 AI 草擬稿，須由專業照服員/護理師/社工審閱確認後方可入檔。';
+
+// 穩定長輩預設平日基準（供差異式紀錄 Delta Logging 使用）
+const BASELINE_TEMPLATES = {
+  Case_A01: '精神佳、進食正常（三餐皆完食）、無跌倒或情緒異常、如廁規律。',
+  Case_A02: '日間作息穩定、配合復能活動、情緒平穩、無特殊不適。'
+};
+
+/**
+ * 單次原始照顧事件 → 同時產出「照顧日誌」、「護理紀錄」、「交班事項」三方草稿
+ */
+function generateThreeWayDraft({ caseId, timeStr, rawInput, isStableElder = false, deltaNote = '' }) {
+  if (isStableElder) {
+    const baseline = BASELINE_TEMPLATES[caseId] || '日間作息與進食、排泄狀況維持平日基準。';
+    const delta = deltaNote ? `今日異動補充：${deltaNote}。` : '今日無特殊異動。';
+    return {
+      mode: 'Delta Logging（差異式紀錄）',
+      caseId,
+      timeStr,
+      reviewStatus: 'DRAFT（待人工審閱）',
+      careLogDraft: `${timeStr} ${caseId}：${baseline}${delta}`,
+      nursingNoteDraft: `${caseId} 整體狀況與前日基準一致；${delta}`,
+      shiftHandoverDraft: `${caseId}：狀況穩定（${delta}），維持常規照護。`,
+      disclaimer: T1_DISCLAIMER
+    };
+  }
+
+  return {
+    mode: 'Single-Input Multi-Output（一次輸入三方輸出）',
+    caseId,
+    timeStr,
+    reviewStatus: 'DRAFT（待人工審閱）',
+    careLogDraft: `${timeStr} ${caseId}：${rawInput}，照服員已依現場流程協助並持續觀察。`,
+    nursingNoteDraft: `${timeStr} ${caseId} 紀錄：${rawInput}。建議護理師評估是否需複測生命徵象並追蹤後續變化（不做醫療診斷）。`,
+    shiftHandoverDraft: `[追蹤] ${caseId}（${timeStr}）：${rawInput}，請接班同仁持續留意。`,
+    disclaimer: T1_DISCLAIMER
+  };
+}
+
+// ===== 範例輸出資料：內嵌自 data/exports/2026-12-09_T1三方草稿輸出.json =====
+const SAMPLE_OUTPUTS = [
+  {
+    "mode": "Delta Logging（差異式紀錄）",
+    "caseId": "Case_A01",
+    "timeStr": "15:30",
+    "reviewStatus": "DRAFT（待人工審閱）",
+    "careLogDraft": "15:30 Case_A01：精神佳、進食正常（三餐皆完食）、無跌倒或情緒異常、如廁規律。今日異動補充：下午茶多喝水 150cc，主動參與懷舊唱歌。",
+    "nursingNoteDraft": "Case_A01 整體狀況與前日基準一致；今日異動補充：下午茶多喝水 150cc，主動參與懷舊唱歌。",
+    "shiftHandoverDraft": "Case_A01：狀況穩定（今日異動補充：下午茶多喝水 150cc，主動參與懷舊唱歌。），維持常規照護。",
+    "disclaimer": "本內容為 AI 草擬稿，須由專業照服員/護理師/社工審閱確認後方可入檔。"
+  },
+  {
+    "mode": "Single-Input Multi-Output（一次輸入三方輸出）",
+    "caseId": "Case_B04",
+    "timeStr": "14:20",
+    "reviewStatus": "DRAFT（待人工審閱）",
+    "careLogDraft": "14:20 Case_B04：午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水，照服員已依現場流程協助並持續觀察。",
+    "nursingNoteDraft": "14:20 Case_B04 紀錄：午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水。建議護理師評估是否需複測生命徵象並追蹤後續變化（不做醫療診斷）。",
+    "shiftHandoverDraft": "[追蹤] Case_B04（14:20）：午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水，請接班同仁持續留意。",
+    "disclaimer": "本內容為 AI 草擬稿，須由專業照服員/護理師/社工審閱確認後方可入檔。"
+  }
+];
+
+// ===== UI 邏輯（瀏覽器專用，無 Node.js API） =====
+const $ = (id) => document.getElementById(id);
+let lastDraft = null;
+
+function toggleFields() {
+  const stable = $('isStableElder').checked;
+  $('generalFields').classList.toggle('hidden', stable);
+  $('deltaFields').classList.toggle('hidden', !stable);
+}
+
+function showDraft(d) {
+  lastDraft = d;
+  $('resultMeta').textContent = `[${d.caseId}] ${d.mode} · 狀態：${d.reviewStatus}`;
+  $('careLogOut').textContent = d.careLogDraft;
+  $('nursingOut').textContent = d.nursingNoteDraft;
+  $('handoverOut').textContent = d.shiftHandoverDraft;
+  $('disclaimerOut').textContent = '⚠️ ' + d.disclaimer;
+  $('result').classList.remove('hidden');
+  $('result').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('isStableElder').addEventListener('change', toggleFields);
+
+$('runBtn').addEventListener('click', () => {
+  const caseId = $('caseId').value.trim();
+  const timeStr = $('timeStr').value.trim();
+  const isStableElder = $('isStableElder').checked;
+  if (!caseId) { alert('請輸入個案編號。'); return; }
+  if (!timeStr) { alert('請輸入時間。'); return; }
+  const draft = generateThreeWayDraft({
+    caseId,
+    timeStr,
+    isStableElder,
+    rawInput: $('rawInput').value.trim(),
+    deltaNote: $('deltaNote').value.trim()
+  });
+  showDraft(draft);
+});
+
+$('exampleBtn').addEventListener('click', () => {
+  $('caseId').value = 'Case_A01';
+  $('timeStr').value = '15:30';
+  $('isStableElder').checked = true;
+  $('deltaNote').value = '下午茶多喝水 150cc，主動參與懷舊唱歌';
+  toggleFields();
+  showDraft(SAMPLE_OUTPUTS[0]);
+});
+
+$('exampleBtn2').addEventListener('click', () => {
+  $('caseId').value = 'Case_B04';
+  $('timeStr').value = '14:20';
+  $('isStableElder').checked = false;
+  $('rawInput').value = '午睡起床後表示頭暈，已協助坐姿休息並飲用溫開水';
+  toggleFields();
+  showDraft(SAMPLE_OUTPUTS[1]);
+});
+
+document.querySelectorAll('button.copy').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const text = $(btn.dataset.target).textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '已複製';
+      setTimeout(() => { btn.textContent = '複製'; }, 1500);
+    } catch (e) {
+      alert('複製失敗，請手動選取文字複製。');
+    }
+  });
+});
+
+$('downloadBtn').addEventListener('click', () => {
+  if (!lastDraft) return;
+  const blob = new Blob([JSON.stringify([lastDraft], null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'T1三方草稿輸出.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+$('sampleJson').textContent = JSON.stringify(SAMPLE_OUTPUTS, null, 2);
+</script>
+</body>
+</html>

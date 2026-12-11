@@ -1,0 +1,9 @@
+{
+  "name": "ltc-t1-standalone-care-record",
+  "version": "1.0.0",
+  "description": "T1 單獨版：一次輸入、多處輸出照顧紀錄助理（含穩定長輩差異式紀錄 Delta Logging）",
+  "type": "module",
+  "scripts": {
+    "demo": "node scripts/runDemo.js"
+  }
+}
