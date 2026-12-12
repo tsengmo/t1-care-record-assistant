@@ -118,6 +118,14 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
   .app-main .badge{font-size:22px}
 }
 </style>
+<style>/* desktop-v2: table/section cards span full width */
+@media (min-width:1024px){
+  .app-main>.card:has(table),.app-main>.panel:has(table),
+  .app-main>h2+.card,.app-main>h2+.panel{grid-column:1/-1}
+  .app-main:has(>.card table)>.card,.app-main:has(>.panel table)>.panel{grid-column:1/-1}
+}
+.app-main .card:has(table),.app-main .panel:has(table){overflow-x:auto}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h14l6 6v26a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M28 6v6h6"/><path d="M17 25h12M17 31h12M17 19h6"/><path d="M30 33l8-8 4 4-8 8-5 1z"/></svg></div><div class="app-titles"><div class="app-name">T1 一次輸入多處輸出照顧紀錄助理</div><div class="app-sub">115 智慧雨林人才培育計畫 · T1</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
