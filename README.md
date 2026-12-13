@@ -12,7 +12,7 @@
 | `scripts/runDemo.js` | 示範腳本：執行兩筆範例（穩定長輩 Case_A01 差異式紀錄、一般事件 Case_B04），將結果印出並寫入 `data/exports/` |
 | `package.json` | 專案設定（ESM、零依賴），提供 `npm run demo` 指令 |
 | `data/exports/2026-12-09_T1三方草稿輸出.json` | 2026-12-09 執行 `runDemo.js` 產出的三方草稿範例輸出 |
-| `docs/程式及步驟.docx` | 原始程式及步驟說明文件 |
+| `docs/程式及步驟.md` | 原始程式及步驟說明文件 |
 | `index.html` | 瀏覽器版：不需安裝 Node.js，直接以瀏覽器開啟即可使用的網頁介面，核心邏輯與 `src/t1Assistant.js` 相同 |
 
 ## 使用方式 / 安裝步驟
