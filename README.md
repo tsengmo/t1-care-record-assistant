@@ -65,3 +65,8 @@ const deltaDraft = generateThreeWayDraft({
 - Node.js（ESM，`type: "module"`）
 - JavaScript（零依賴，無第三方套件）
 - 瀏覽器版：純 HTML + CSS + JavaScript（無框架、無外部資源，可離線開啟）
+
+## 展示與下載
+
+- 線上展示（GitHub Pages）：https://tsengmo.github.io/t1-care-record-assistant/
+- 下載最新版（APK／EXE）：https://github.com/tsengmo/t1-care-record-assistant/releases/latest
