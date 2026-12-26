@@ -66,6 +66,14 @@ const deltaDraft = generateThreeWayDraft({
 - JavaScript（零依賴，無第三方套件）
 - 瀏覽器版：純 HTML + CSS + JavaScript（無框架、無外部資源，可離線開啟）
 
+## 台語語音模組（Breeze 4 整合方向）
+
+老人長照場域很多長輩習慣講台語。本專案規劃整合 **Breeze 4** 台語語音辨識（台大學生發起、聯發創新基地與聯發科教育基金會支持的台語 ASR 共創計畫）：長輩用台語口述身體狀況與需求，辨識成文字後直接當照顧紀錄的輸入，一次產出照顧／護理紀錄與交班草稿，照護者不用逐字抄寫。
+
+- 計畫介紹：https://mashdigi.com/breeze-4-taiwanese-ai-project/
+- **整合方式**：模型本體不塞進本 repo，改用 API 呼叫或官方下載連結取得模型後推論；本專案只負責錄音、接收辨識文字與後續處理。
+- **狀態**：待 Breeze 4 釋出可用模型／API 後接上，目前功能不受影響。
+
 ## 展示與下載
 
 - 線上展示（GitHub Pages）：https://tsengmo.github.io/t1-care-record-assistant/
